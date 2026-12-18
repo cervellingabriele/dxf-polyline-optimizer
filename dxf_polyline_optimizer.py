@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import codecs
 import heapq
 import json
 import math
@@ -5140,7 +5141,36 @@ def launch_gui(path=None):
 #  8. Entry point
 # =============================================================================
 
+_ASCII_FALLBACK = {"≤": "<=", "≥": ">=", "→": "->", "←": "<-", "−": "-", "–": "-", "—": "-",
+                   "±": "+/-", "·": "-", "²": "^2", "×": "x", "…": "...", "°": " deg", "∞": "inf",
+                   "✓": "OK", "✕": "x", "⚠": "!", "▸": ">", "◂": "<", "▾": "v"}
+
+
+def _ascii_fallback(err):
+    if not isinstance(err, UnicodeEncodeError):
+        raise err
+    bad = err.object[err.start:err.end]
+    return "".join(_ASCII_FALLBACK.get(ch, "?") for ch in bad), err.end
+
+
+def _safe_console():
+    """Some consoles and pipes (for example on Windows when the output is
+    redirected) use a code page without symbols such as ≤, → or −: print those
+    as plain ASCII instead of stopping with an encoding error."""
+    try:
+        codecs.register_error("dxfopt_ascii", _ascii_fallback)
+    except Exception:
+        return
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="dxfopt_ascii")
+            except Exception:
+                pass
+
+
 def main(argv=None):
+    _safe_console()
     ap = argparse.ArgumentParser(
         prog="dxf_polyline_optimizer",
         description="Join fragmented DXF outlines into polylines and simplify them inside a "

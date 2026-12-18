@@ -54,6 +54,20 @@ class CommandLine(unittest.TestCase):
             self.assertIn("POLYLINE", dxf)
             self.assertIn("R12 instead", text)
 
+    def test_console_without_unicode_symbols(self):
+        """Redirected output on some systems uses a code page without ≤ or →."""
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding="cp1252")
+        with contextlib.redirect_stdout(stream):
+            rc = dpo.main([example("fragmented_part.dxf"), "-o", os.path.join(self.tmp, "cp.dxf"),
+                           "--limit", "0.05"])
+            stream.flush()
+        text = raw.getvalue().decode("cp1252")
+        self.assertEqual(rc, 0)
+        self.assertIn("gaps <= ", text)
+        self.assertIn("470 -> 16 vertices", text)
+        self.assertIn("Quality score 92/100", text)
+
     def test_missing_file_is_reported(self):
         rc, _, err = run_cli([os.path.join(self.tmp, "nope.dxf"), "-o", os.path.join(self.tmp, "x.dxf")])
         self.assertEqual(rc, 2)
