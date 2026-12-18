@@ -1,0 +1,29 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, python: "3.8", extras: ""}
+          - {os: ubuntu-latest, python: "3.13", extras: "ezdxf"}
+          - {os: windows-latest, python: "3.12", extras: "ezdxf"}
+          - {os: macos-latest, python: "3.12", extras: "ezdxf"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the optional library
+        if: matrix.extras != ''
+        run: python -m pip install ${{ matrix.extras }}
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Command line smoke test
+        run: python dxf_polyline_optimizer.py examples/fragmented_part.dxf -o out.dxf --limit 0.05
