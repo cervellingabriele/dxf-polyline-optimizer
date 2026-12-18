@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dxf-polyline-optimizer"
+version = "0.1.0"
+description = "A free DXF editor in Python for everyone: joins fragmented outlines into clean polylines, simplifies them inside a tolerance band you control and writes a generic DXF for any CAD."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+dependencies = []
+keywords = ["dxf", "cad", "cam", "polyline", "simplification", "douglas-peucker",
+            "arc fitting", "laser", "cnc"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Manufacturing",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+r2010 = ["ezdxf>=1.0"]
+
+[project.scripts]
+dxf-polyline-optimizer = "dxf_polyline_optimizer:main"
+
+[tool.setuptools]
+py-modules = ["dxf_polyline_optimizer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
